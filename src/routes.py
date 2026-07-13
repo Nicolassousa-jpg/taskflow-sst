@@ -1,5 +1,8 @@
-"""Rotas HTTP da aplicação TaskFlow."""
-from flask import Blueprint, jsonify
+"""Rotas HTTP da aplicação TaskFlow (API + páginas)."""
+from flask import Blueprint, jsonify, request, render_template
+
+from src import db
+from src.models import Task, STATUS_VALUES, PRIORITY_VALUES
 
 bp = Blueprint("main", __name__)
 
@@ -8,3 +11,65 @@ bp = Blueprint("main", __name__)
 def health():
     """Endpoint simples de verificação de disponibilidade (usado no CI)."""
     return jsonify(status="ok", service="taskflow"), 200
+
+
+@bp.route("/")
+def index():
+    """Renderiza o quadro visual de tarefas."""
+    return render_template("index.html", status_values=STATUS_VALUES)
+
+
+# ---------------------------------------------------------------------------
+# CRUD de Tarefas - API REST em JSON
+# ---------------------------------------------------------------------------
+
+@bp.route("/api/tasks", methods=["GET"])
+def list_tasks():
+    """Lista tarefas, com filtros opcionais por status e prioridade."""
+    query = Task.query
+    status = request.args.get("status")
+    priority = request.args.get("priority")
+    if status:
+        query = query.filter_by(status=status)
+    if priority:
+        query = query.filter_by(priority=priority)
+    tasks = query.order_by(Task.created_at.desc()).all()
+    return jsonify([t.to_dict() for t in tasks]), 200
+
+
+@bp.route("/api/tasks/<int:task_id>", methods=["GET"])
+def get_task(task_id):
+    """Retorna uma tarefa específica pelo id."""
+    task = Task.query.get(task_id)
+    if not task:
+        return jsonify(error="Tarefa não encontrada"), 404
+    return jsonify(task.to_dict()), 200
+
+
+@bp.route("/api/tasks", methods=["POST"])
+def create_task():
+    """Cria uma nova tarefa."""
+    data = request.get_json(silent=True) or {}
+    title = (data.get("title") or "").strip()
+
+    if not title:
+        return jsonify(error="O campo 'title' é obrigatório."), 400
+
+    priority = data.get("priority", "Média")
+    if priority not in PRIORITY_VALUES:
+        return jsonify(error=f"Prioridade inválida. Use uma de: {PRIORITY_VALUES}"), 400
+
+    status = data.get("status", "A Fazer")
+    if status not in STATUS_VALUES:
+        return jsonify(error=f"Status inválido. Use um de: {STATUS_VALUES}"), 400
+
+    task = Task(
+        title=title,
+        description=data.get("description", ""),
+        status=status,
+        priority=priority,
+        assigned_to=data.get("assigned_to"),
+    )
+    db.session.add(task)
+    db.session.commit()
+    return jsonify(task.to_dict()), 201
