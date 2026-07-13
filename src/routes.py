@@ -73,3 +73,50 @@ def create_task():
     db.session.add(task)
     db.session.commit()
     return jsonify(task.to_dict()), 201
+
+
+@bp.route("/api/tasks/<int:task_id>", methods=["PUT", "PATCH"])
+def update_task(task_id):
+    """Atualiza uma tarefa existente (ex.: mover entre colunas do Kanban)."""
+    task = Task.query.get(task_id)
+    if not task:
+        return jsonify(error="Tarefa não encontrada"), 404
+
+    data = request.get_json(silent=True) or {}
+
+    if "title" in data:
+        new_title = (data["title"] or "").strip()
+        if not new_title:
+            return jsonify(error="O campo 'title' não pode ficar vazio."), 400
+        task.title = new_title
+
+    if "description" in data:
+        task.description = data["description"]
+
+    if "status" in data:
+        if data["status"] not in STATUS_VALUES:
+            return jsonify(error=f"Status inválido. Use um de: {STATUS_VALUES}"), 400
+        task.status = data["status"]
+
+    if "priority" in data:
+        if data["priority"] not in PRIORITY_VALUES:
+            return jsonify(error=f"Prioridade inválida. Use uma de: {PRIORITY_VALUES}"), 400
+        task.priority = data["priority"]
+
+    if "assigned_to" in data:
+        task.assigned_to = data["assigned_to"]
+
+    db.session.commit()
+    return jsonify(task.to_dict()), 200
+
+
+@bp.route("/api/tasks/<int:task_id>", methods=["DELETE"])
+def delete_task(task_id):
+    """Remove uma tarefa."""
+    task = Task.query.get(task_id)
+    if not task:
+        return jsonify(error="Tarefa não encontrada"), 404
+
+    db.session.delete(task)
+    db.session.commit()
+    return jsonify(message="Tarefa removida com sucesso."), 200
