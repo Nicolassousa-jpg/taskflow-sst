@@ -1,3 +1,78 @@
 <!DOCTYPE html>
-<html lang="pt-br"><head><meta charset="UTF-8"><title>TaskFlow</title></head>
-<body><h1>TaskFlow</h1><p>Em construção...</p></body></html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow · Painel Operacional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">▣</span>
+      <div>
+        <h1>TaskFlow</h1>
+        <p>Painel operacional · Área SHE / Logística</p>
+      </div>
+    </div>
+    <div class="topbar-stats" id="stats-strip">
+      <div class="stat"><span class="stat-value" id="stat-total">0</span><span class="stat-label">tarefas</span></div>
+      <div class="stat critical"><span class="stat-value" id="stat-critical">0</span><span class="stat-label">críticas</span></div>
+      <div class="stat"><span class="stat-value" id="stat-done">0</span><span class="stat-label">concluídas</span></div>
+    </div>
+    <button class="btn-new" id="btn-open-new">+ Nova tarefa</button>
+  </header>
+
+  <main class="board" id="board">
+    <!-- Colunas geradas via JS a partir de status_values -->
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <form class="modal" id="task-form">
+      <h2 id="modal-title">Nova tarefa</h2>
+      <input type="hidden" id="task-id">
+
+      <label>Título
+        <input type="text" id="task-title" maxlength="140" required>
+      </label>
+
+      <label>Descrição
+        <textarea id="task-description" rows="3"></textarea>
+      </label>
+
+      <div class="row">
+        <label>Prioridade
+          <select id="task-priority">
+            <option>Baixa</option>
+            <option selected>Média</option>
+            <option>Alta</option>
+            <option>Crítica</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="task-status">
+            {% for s in status_values %}
+            <option>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <label>Responsável
+        <input type="text" id="task-assigned" placeholder="Nome da pessoa responsável">
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="btn-delete" hidden>Excluir</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn-ghost" id="btn-cancel">Cancelar</button>
+        <button type="submit" class="btn-primary">Salvar</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
