@@ -1,0 +1,60 @@
+@startuml diagrama_casos_de_uso
+left to right direction
+skinparam backgroundColor #0d1114
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #1c2328
+  BorderColor #ff8a3d
+  FontColor #e7edf0
+  ArrowColor #8b9aa3
+}
+skinparam actor {
+  BackgroundColor #161c20
+  BorderColor #ff8a3d
+  FontColor #e7edf0
+}
+skinparam rectangle {
+  BackgroundColor #0d1114
+  BorderColor #262e33
+  FontColor #e7edf0
+}
+
+actor "Supervisor" as Supervisor
+actor "Membro da Equipe" as Membro
+
+rectangle "TaskFlow — Sistema de Gerenciamento de Tarefas" {
+  usecase "Autenticar-se no sistema" as UC1
+  usecase "Criar tarefa" as UC2
+  usecase "Visualizar quadro Kanban" as UC3
+  usecase "Editar tarefa" as UC4
+  usecase "Mover tarefa entre colunas\n(A Fazer / Em Progresso / Concluído)" as UC5
+  usecase "Definir prioridade da tarefa" as UC6
+  usecase "Excluir tarefa" as UC7
+  usecase "Filtrar tarefas por status/prioridade" as UC8
+  usecase "Consultar indicadores de\ndesempenho da equipe" as UC9
+}
+
+Supervisor --> UC1
+Supervisor --> UC2
+Supervisor --> UC3
+Supervisor --> UC4
+Supervisor --> UC5
+Supervisor --> UC6
+Supervisor --> UC7
+Supervisor --> UC8
+Supervisor --> UC9
+
+Membro --> UC3
+Membro --> UC5
+Membro --> UC8
+
+UC2 ..> UC6 : <<include>>
+UC4 ..> UC6 : <<include>>
+UC9 ..> UC3 : <<extend>>
+
+note bottom of UC9
+  Caso de uso incluído como resultado
+  da mudança de escopo (ver README,
+  seção "Gestão de Mudanças").
+end note
+@enduml

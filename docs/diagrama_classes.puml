@@ -1,0 +1,70 @@
+@startuml diagrama_classes
+skinparam backgroundColor #0d1114
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #1c2328
+  BorderColor #ff8a3d
+  FontColor #e7edf0
+  ArrowColor #8b9aa3
+  AttributeFontColor #8b9aa3
+}
+skinparam note {
+  BackgroundColor #161c20
+  BorderColor #262e33
+  FontColor #e7edf0
+}
+
+enum StatusTarefa {
+  A_FAZER = "A Fazer"
+  EM_PROGRESSO = "Em Progresso"
+  CONCLUIDO = "Concluído"
+}
+
+enum PrioridadeTarefa {
+  BAIXA
+  MEDIA
+  ALTA
+  CRITICA
+}
+
+class Task {
+  + id: int
+  + title: str
+  + description: str
+  + status: StatusTarefa
+  + priority: PrioridadeTarefa
+  + assigned_to: str
+  + created_at: datetime
+  + updated_at: datetime
+  --
+  + to_dict(): dict
+}
+
+class TaskRepository <<Flask-SQLAlchemy db.session>> {
+  + add(task: Task): void
+  + commit(): void
+  + delete(task: Task): void
+  + get(id: int): Task
+  + query(): Query
+}
+
+class TaskFlowAPI <<Blueprint / routes.py>> {
+  + list_tasks(): JSON
+  + get_task(id): JSON
+  + create_task(): JSON
+  + update_task(id): JSON
+  + delete_task(id): JSON
+  + dashboard(): JSON
+}
+
+TaskFlowAPI ..> TaskRepository : usa
+TaskRepository "1" --> "*" Task : persiste
+Task *-- StatusTarefa
+Task *-- PrioridadeTarefa
+
+note right of TaskRepository
+  Camada de persistência: Flask-SQLAlchemy
+  (SQLite em desenvolvimento; SQLite em
+  memória durante os testes automatizados).
+end note
+@enduml
