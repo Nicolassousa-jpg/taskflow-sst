@@ -40,7 +40,7 @@ def list_tasks():
 @bp.route("/api/tasks/<int:task_id>", methods=["GET"])
 def get_task(task_id):
     """Retorna uma tarefa específica pelo id."""
-    task = Task.query.get(task_id)
+    task = db.session.get(Task, task_id)
     if not task:
         return jsonify(error="Tarefa não encontrada"), 404
     return jsonify(task.to_dict()), 200
@@ -78,7 +78,7 @@ def create_task():
 @bp.route("/api/tasks/<int:task_id>", methods=["PUT", "PATCH"])
 def update_task(task_id):
     """Atualiza uma tarefa existente (ex.: mover entre colunas do Kanban)."""
-    task = Task.query.get(task_id)
+    task = db.session.get(Task, task_id)
     if not task:
         return jsonify(error="Tarefa não encontrada"), 404
 
@@ -113,7 +113,7 @@ def update_task(task_id):
 @bp.route("/api/tasks/<int:task_id>", methods=["DELETE"])
 def delete_task(task_id):
     """Remove uma tarefa."""
-    task = Task.query.get(task_id)
+    task = db.session.get(Task, task_id)
     if not task:
         return jsonify(error="Tarefa não encontrada"), 404
 
