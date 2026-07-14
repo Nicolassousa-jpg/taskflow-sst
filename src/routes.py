@@ -120,3 +120,35 @@ def delete_task(task_id):
     db.session.delete(task)
     db.session.commit()
     return jsonify(message="Tarefa removida com sucesso."), 200
+
+
+# ---------------------------------------------------------------------------
+# Mudança de escopo: indicadores de desempenho da equipe
+#
+# Adicionado após o MVP inicial, a pedido do cliente (ver seção "Gestão de
+# Mudanças" no README.md). Não altera o modelo de dados existente - apenas
+# agrega os dados já armazenados nas tarefas.
+# ---------------------------------------------------------------------------
+
+@bp.route("/api/dashboard", methods=["GET"])
+def dashboard():
+    """Retorna indicadores agregados de desempenho da equipe."""
+    all_tasks = Task.query.all()
+
+    by_status = {status: 0 for status in STATUS_VALUES}
+    by_priority = {priority: 0 for priority in PRIORITY_VALUES}
+
+    for task in all_tasks:
+        by_status[task.status] = by_status.get(task.status, 0) + 1
+        by_priority[task.priority] = by_priority.get(task.priority, 0) + 1
+
+    open_critical = sum(
+        1 for t in all_tasks if t.priority == "Crítica" and t.status != "Concluído"
+    )
+
+    return jsonify(
+        total_tasks=len(all_tasks),
+        by_status=by_status,
+        by_priority=by_priority,
+        open_critical_tasks=open_critical,
+    ), 200
